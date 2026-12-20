@@ -23,6 +23,10 @@ try:
 except ImportError:  # свежий клон репозитория без личных данных
     from principal_example import REFUND_COMPANIES  # type: ignore  # noqa: F401
 
+from utils.address import current_addresses
+
+REFUND_COMPANIES = current_addresses(REFUND_COMPANIES)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 H = A4[1]
 FONT = "Helvetica"

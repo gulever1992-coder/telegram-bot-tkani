@@ -40,6 +40,10 @@ try:
 except ImportError:  # свежий клон репозитория без личных данных
     from principal_example import PRINCIPAL  # type: ignore  # noqa: F401
 
+from utils.address import current_addresses
+
+PRINCIPAL = current_addresses(PRINCIPAL)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MONTHS = [
     "января", "февраля", "марта", "апреля", "мая", "июня",

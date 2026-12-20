@@ -15,6 +15,7 @@ from reportlab.lib.utils import ImageReader, simpleSplit
 from reportlab.pdfgen import canvas
 
 from utils import tag as tagmod
+from utils.address import current_addresses
 from utils.kp import BRAND, GREY, HAIR, INK, MR, ML, PH, PW, SHOWROOM, SITE
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +27,7 @@ def load_cards() -> dict[str, dict]:
         path = os.path.join(ROOT, name)
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
-                return json.load(f)
+                return current_addresses(json.load(f))
     return {}
 
 

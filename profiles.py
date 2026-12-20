@@ -12,16 +12,16 @@ from aiogram.exceptions import TelegramAPIError
 HEADER = "👤 Профиль менеджера"
 FOOTER = "Эти данные подставляются в КП. Изменить — в меню «👤 Мой профиль»."
 FIELDS = [("name", "ФИО"), ("phone", "Телефон"), ("telegram", "Telegram"), ("showroom", "Шоу-рум")]
-DEFAULT_SHOWROOM = "Флагманский шоу-рум Creatica · г. Москва, Новодевичий проезд, д. 2"
+DEFAULT_SHOWROOM = "Флагманский шоу-рум Creatica · г. Москва, Ленинградский проспект, д. 23"
 
 # Шоу-румы Creatica (названия — как в отчётах компании)
-SHOWROOMS = ["Новодевичий", "Румянцево", "Румер", "Мебель сити", "B2B"]
-_ALIASES = [("новодевич", "Новодевичий"), ("румянц", "Румянцево"), ("румер", "Румер"),
+SHOWROOMS = ["Ленинградский проспект, 23", "Румянцево", "Румер", "Мебель сити", "B2B"]
+_ALIASES = [("ленинград", "Ленинградский проспект, 23"), ("новодевич", "Ленинградский проспект, 23"), ("румянц", "Румянцево"), ("румер", "Румер"),
             ("мебель сити", "Мебель сити"), ("мебель-сити", "Мебель сити"), ("b2b", "B2B"), ("б2б", "B2B")]
 
 
 def norm_showroom(text: str) -> str:
-    """Приводит написанное как попало («ТЦ Румер», «новодевичий пр.») к каноническому названию."""
+    """Приводит написанное как попало («ТЦ Румер», «Ленинградский проспект») к каноническому названию."""
     low = (text or "").lower()
     for key, name in _ALIASES:
         if key in low:
@@ -32,7 +32,7 @@ def norm_showroom(text: str) -> str:
 def footer_text(value: str) -> str:
     """Как шоу-рум подписывается в подвале КП."""
     name = norm_showroom(value)
-    if name == "Новодевичий":
+    if name == "Ленинградский проспект, 23":
         return DEFAULT_SHOWROOM
     return f"Creatica · {name}" if name else DEFAULT_SHOWROOM
 
@@ -40,6 +40,8 @@ _cache: dict[int, dict | None] = {}
 
 
 def render(profile: dict) -> str:
+    profile = dict(profile)
+    profile["showroom"] = norm_showroom(profile.get("showroom", ""))
     lines = [HEADER] + [f"{label}: {profile.get(key) or '—'}" for key, label in FIELDS]
     return "\n".join(lines) + "\n\n" + FOOTER
 
@@ -111,6 +113,9 @@ async def load(bot: Bot, uid: int) -> dict | None:
     if uid in _cache:
         return _cache[uid]
     saved = BACKUP.get(str(uid))
+    if saved:
+        saved = dict(saved)
+        saved["showroom"] = norm_showroom(saved.get("showroom", ""))
     try:
         found = await _read(bot, uid)
     except TelegramAPIError:
@@ -131,6 +136,7 @@ async def load(bot: Bot, uid: int) -> dict | None:
 async def save(bot: Bot, uid: int, profile: dict) -> dict:
     old = _cache.get(uid) or {}
     profile = {k: (profile.get(k) or "") for k, _ in FIELDS}
+    profile["showroom"] = norm_showroom(profile.get("showroom", ""))
     _backup(uid, profile)
     profile["msg_id"] = await _write(bot, uid, render(profile), old.get("msg_id"))
     _cache[uid] = profile
