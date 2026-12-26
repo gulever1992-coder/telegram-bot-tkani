@@ -44,7 +44,9 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: timeout --signal=SIGINT 20400 python bot.py || true
+        # preserve-status: штатный SIGINT с корректным завершением Python -> 0,
+        # аварийное завершение процесса -> ненулевой код и красный запуск.
+        run: timeout --preserve-status --signal=SIGINT 20400 python bot.py
 
       - name: Start the next run
         # always(): и после обрыва или отмены, иначе бот ждёт ежечасной проверки
